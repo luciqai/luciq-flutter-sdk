@@ -40,6 +40,25 @@
 
 + (void)endCustomUITraceCPWithFrames:(nullable NSArray<LCQFrameInfo *> *)frames;
 
+// Trace-ID variants: frames and screen loading reach only the route trace the engine started, and a
+// route of an engine whose host is not on top touches no trace. Luciq SDK versions before them lack
+// them, so callers check respondsToSelector: first.
++ (void)startUITraceCPWithName:(NSString *)name
+             startTimestampMUS:(NSTimeInterval)startTimestampMUS
+                       traceId:(NSInteger)traceId
+                        source:(nullable id)source;
+
++ (void)endAutoUITraceCPWithFrames:(nullable NSArray<LCQFrameInfo *> *)frames traceId:(NSInteger)traceId;
+
++ (void)reportScreenLoadingCPWithStartTimestampMUS:(NSTimeInterval)startTimestampMUS
+                                       durationMUS:(NSTimeInterval)durationMUS
+                                            stages:(nullable NSDictionary<NSString *, NSNumber *> *)stages
+                                           traceId:(NSInteger)traceId;
+
++ (void)endScreenLoadingCPWithEndTimestampMUS:(NSTimeInterval)endTimestampMUS
+                                       stages:(nullable NSDictionary<NSString *, NSNumber *> *)stages
+                                      traceId:(NSInteger)traceId;
+
 + (double)screenRenderingThreshold;
 
 + (BOOL)customSpansEnabled;

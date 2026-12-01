@@ -15,7 +15,7 @@
 @implementation LuciqFlutterPlugin
 
 + (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
-    InitApmApi([registrar messenger]);
+    InitApmApi([registrar messenger], registrar);
     InitBugReportingApi([registrar messenger]);
     InitCrashReportingApi([registrar messenger]);
     InitFeatureRequestsApi([registrar messenger]);

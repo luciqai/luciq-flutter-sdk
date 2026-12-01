@@ -1,13 +1,15 @@
 #import "LuciqSDK/LuciqSDK.h"
 #import "ApmApi.h"
+#import "FlutterPluginRegistrar+FlutterEngine.h"
 #import "ArgsRegistry.h"
 #import "LCQAPM+PrivateAPIs.h"
 #import "LCQTimeIntervalUnits.h"
 #import "LuciqFlutterLogger.h"
 #import "LuciqFlutterDebugTags.h"
 
-void InitApmApi(id<FlutterBinaryMessenger> messenger) {
+void InitApmApi(id<FlutterBinaryMessenger> messenger, NSObject<FlutterPluginRegistrar> *registrar) {
     ApmApi *api = [[ApmApi alloc] init];
+    api.flutterEngineRegistrar = registrar;
     ApmHostApiSetup(messenger, api);
 }
 
@@ -154,7 +156,14 @@ NSMutableDictionary *traces;
 - (void)startCpUiTraceScreenName:(nonnull NSString *)screenName microTimeStamp:(nonnull NSNumber *)microTimeStamp traceId:(nonnull NSNumber *)traceId error:(FlutterError * _Nullable __autoreleasing * _Nonnull)error {
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags apmUITrace] format:@"[APM.startCpUiTrace] phase=enter screenNameLength=%lu traceId=%@", (unsigned long)screenName.length, traceId];
     NSTimeInterval startTimeStampMUS = [microTimeStamp doubleValue];
-    [LCQAPM startUITraceCPWithName:screenName startTimestampMUS:startTimeStampMUS];
+    if ([LCQAPM respondsToSelector:@selector(startUITraceCPWithName:startTimestampMUS:traceId:source:)]) {
+        [LCQAPM startUITraceCPWithName:screenName
+                     startTimestampMUS:startTimeStampMUS
+                               traceId:traceId.integerValue
+                                source:self.flutterEngineRegistrar.flutterEngine];
+    } else {
+        [LCQAPM startUITraceCPWithName:screenName startTimestampMUS:startTimeStampMUS];
+    }
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags apmUITrace] format:@"[APM.startCpUiTrace] phase=exit"];
 }
 
@@ -172,7 +181,14 @@ NSMutableDictionary *traces;
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags apmScreenLoading] format:@"[APM.reportScreenLoadingCP] phase=enter durationMicro=%@ uiTraceId=%@", durationMicro, uiTraceId];
     NSTimeInterval startTimeStampMicroMUS = [startTimeStampMicro doubleValue];
     NSTimeInterval durationMUS = [durationMicro doubleValue];
-    [LCQAPM reportScreenLoadingCPWithStartTimestampMUS:startTimeStampMicroMUS durationMUS:durationMUS];
+    if ([LCQAPM respondsToSelector:@selector(reportScreenLoadingCPWithStartTimestampMUS:durationMUS:stages:traceId:)]) {
+        [LCQAPM reportScreenLoadingCPWithStartTimestampMUS:startTimeStampMicroMUS
+                                               durationMUS:durationMUS
+                                                    stages:nil
+                                                   traceId:uiTraceId.integerValue];
+    } else {
+        [LCQAPM reportScreenLoadingCPWithStartTimestampMUS:startTimeStampMicroMUS durationMUS:durationMUS];
+    }
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags apmScreenLoading] format:@"[APM.reportScreenLoadingCP] phase=exit"];
 }
 
@@ -193,7 +209,13 @@ NSMutableDictionary *traces;
 - (void)endScreenLoadingCPTimeStampMicro:(nonnull NSNumber *)timeStampMicro uiTraceId:(nonnull NSNumber *)uiTraceId error:(FlutterError * _Nullable __autoreleasing * _Nonnull)error {
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags apmScreenLoading] format:@"[APM.endScreenLoadingCP] phase=enter uiTraceId=%@", uiTraceId];
     NSTimeInterval endScreenLoadingCPWithEndTimestampMUS = [timeStampMicro doubleValue];
-    [LCQAPM endScreenLoadingCPWithEndTimestampMUS:endScreenLoadingCPWithEndTimestampMUS];
+    if ([LCQAPM respondsToSelector:@selector(endScreenLoadingCPWithEndTimestampMUS:stages:traceId:)]) {
+        [LCQAPM endScreenLoadingCPWithEndTimestampMUS:endScreenLoadingCPWithEndTimestampMUS
+                                               stages:nil
+                                              traceId:uiTraceId.integerValue];
+    } else {
+        [LCQAPM endScreenLoadingCPWithEndTimestampMUS:endScreenLoadingCPWithEndTimestampMUS];
+    }
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags apmScreenLoading] format:@"[APM.endScreenLoadingCP] phase=exit"];
 }
 
@@ -252,7 +274,12 @@ NSMutableDictionary *traces;
             }
         }
     }
-    [LCQAPM endAutoUITraceCPWithFrames:frameInfos];
+    NSNumber *traceId = [data[@"traceId"] isKindOfClass:[NSNumber class]] ? data[@"traceId"] : nil;
+    if (traceId != nil && [LCQAPM respondsToSelector:@selector(endAutoUITraceCPWithFrames:traceId:)]) {
+        [LCQAPM endAutoUITraceCPWithFrames:frameInfos traceId:traceId.integerValue];
+    } else {
+        [LCQAPM endAutoUITraceCPWithFrames:frameInfos];
+    }
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags apmScreenRendering] format:@"[APM.endScreenRenderForAutoUiTrace] phase=exit"];
 }
 

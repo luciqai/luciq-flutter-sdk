@@ -27,11 +27,25 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 
 flutter_ios_podfile_setup
 
+# Luciq iOS 19.14.0 and later are not on CocoaPods trunk, which is read-only
+# since December 2026, so the pod is resolved from the iOS SDK repo instead.
+# Skipped when luciq_flutter comes through Swift Package Manager: the package
+# already embeds LuciqSDK and a second copy from CocoaPods breaks the build.
+def luciq_pod_from_sdk_repo
+  return unless current_target_definition.dependencies.any? { |d| d.name == 'luciq_flutter' }
+
+  # The version comes from the plugin podspec, so it follows every SDK bump.
+  plugin_spec = Pod::Specification.from_file(File.expand_path('../../../ios/luciq_flutter.podspec', __FILE__))
+  version = plugin_spec.dependencies.find { |d| d.name == 'Luciq' }.requirement.requirements.first.last
+  pod 'Luciq', :podspec => "https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/#{version}/Luciq.podspec"
+end
+
 target 'Runner' do
 
   use_frameworks!
   use_modular_headers!
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  luciq_pod_from_sdk_repo
 
 target 'RunnerUITests' do
     inherit! :complete
@@ -45,6 +59,7 @@ target 'LuciqTests' do
   use_modular_headers!
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  luciq_pod_from_sdk_repo
 end
 
 post_install do |installer|

@@ -9,7 +9,9 @@ buildscript {
         maven { url "https://central.sonatype.com/repository/maven-snapshots/" }
     }
     dependencies {
-        classpath 'ai.luciq.library:luciq-plugin:19.10.0'
+        // Held at 19.16.0: 19.17.0 fails debug builds on Flutter 3.24
+        // (desugarDebugFileDependencies cannot read 'presentHooks').
+        classpath 'ai.luciq.library:luciq-plugin:19.16.0'
     }
 }
 

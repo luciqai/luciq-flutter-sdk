@@ -1,5 +1,23 @@
 # Changelog
 
+## [19.15.0](https://github.com/luciqai/luciq-flutter-sdk/compare/v19.15.0...v19.13.0)
+
+### Changed
+
+- Bump Luciq iOS SDK to
+  v19.15.0. [See release notes](https://github.com/luciqai/luciq-ios-sdk/releases/tag/19.15.0).
+
+  > **Warning:** Luciq iOS SDK v19.15.0 is not available on CocoaPods trunk. If your app integrates Flutter plugins through CocoaPods, add the line below to the app target in your `ios/Podfile`, or switch to Swift Package Manager. Do not add it when Swift Package Manager is enabled.
+
+  ```ruby
+  pod 'Luciq', :podspec => 'https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/19.15.0/Luciq.podspec'
+  ```
+
+- Bump Luciq Android SDK to
+  v19.17.0. [See release notes](https://github.com/luciqai/luciq-android-sdk/releases/tag/v19.17.0).
+
+  > **Warning:** The Luciq Android Gradle plugin v19.17.0 fails `assembleDebug` on Flutter 3.24. If your app applies the plugin, stay on `ai.luciq.library:luciq-plugin:19.16.0` for now.
+
 ## [19.13.0](https://github.com/luciqai/luciq-flutter-sdk/compare/v19.13.0...v19.9.4)
 
 ### Added

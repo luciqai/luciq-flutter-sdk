@@ -34,7 +34,10 @@ flutter_ios_podfile_setup
 def luciq_pod_from_sdk_repo
   return unless current_target_definition.dependencies.any? { |d| d.name == 'luciq_flutter' }
 
-  pod 'Luciq', :podspec => 'https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/19.15.0/Luciq.podspec'
+  # The version comes from the plugin podspec, so it follows every SDK bump.
+  plugin_spec = Pod::Specification.from_file(File.expand_path('../../../ios/luciq_flutter.podspec', __FILE__))
+  version = plugin_spec.dependencies.find { |d| d.name == 'Luciq' }.requirement.requirements.first.last
+  pod 'Luciq', :podspec => "https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/#{version}/Luciq.podspec"
 end
 
 target 'Runner' do

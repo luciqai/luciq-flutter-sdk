@@ -28,8 +28,6 @@ void main() {
       MaterialApp(
         navigatorKey: navigatorKey,
         navigatorObservers: [LuciqNavigatorObserver()],
-        // A spinner the host app never removes keeps a ticker running for
-        // the whole test, as a loading indicator or shimmer would.
         builder: (_, child) => Stack(
           children: [child!, const CircularProgressIndicator()],
         ),
@@ -42,7 +40,6 @@ void main() {
     clearInteractions(mHost);
 
     navigatorKey.currentState!.pushNamed('/trips');
-    // Enough frames for the page transition and the report delay.
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }

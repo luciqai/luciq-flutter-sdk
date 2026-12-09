@@ -17,8 +17,8 @@ class LuciqNavigatorObserver extends NavigatorObserver {
   final Duration _screenReportDelay;
   final List<LuciqRoute> _steps = [];
 
-  /// Reports [newRoute] as the screen on display once [transition] has
-  /// finished animating (the pushed route on push, the popped one on pop).
+  /// Reports [newRoute] once [transition] (defaults to [newRoute]) has
+  /// finished animating.
   void screenChanged(Route newRoute, {Route? transition}) {
     LuciqLogger.I.d(
       '[SCREEN.screenChanged] phase=enter screenNameLength=${newRoute.settings.name?.length ?? 0}',
@@ -49,38 +49,32 @@ class LuciqNavigatorObserver extends NavigatorObserver {
         }
       });
 
-      // Repro-steps reporting waits for the route transition so the frame
-      // shows the settled screen. It must not be an idle-priority scheduler
-      // task: Flutter withholds those while any animation ticker is running,
-      // so a screen that keeps animating (a spinner, a shimmer) would never
-      // report its route, leaving Session Replay without frames and user
-      // steps on "N/A".
-      _afterTransition(transition ?? newRoute).then(
-        (_) async {
-          try {
-            final pendingStep = _steps.isNotEmpty ? _steps.last : null;
-            if (pendingStep != null) {
-              await reportScreenChange(pendingStep.name);
-              _steps.remove(pendingStep);
-            }
-
-            _steps.add(route);
-
-            if (_steps.contains(route)) {
-              await reportScreenChange(route.name);
-              _steps.remove(route);
-            }
-          } catch (e) {
-            // Sub-labelled to keep it from looking like a terminal failure on
-            // the outer [SCREEN.screenChanged] call, which already logged
-            // phase=exit by the time this deferred task runs.
-            LuciqLogger.I.e(
-              '[SCREEN.screenChanged.deferred] phase=error errorType=${e.runtimeType}',
-              tag: DebugTags.screenTracking,
-            );
+      // Not an idle-priority scheduler task: Flutter withholds those while
+      // any ticker runs, so a screen with a spinner would never be reported.
+      _afterTransition(transition ?? newRoute).then((_) async {
+        try {
+          final pendingStep = _steps.isNotEmpty ? _steps.last : null;
+          if (pendingStep != null) {
+            await reportScreenChange(pendingStep.name);
+            _steps.remove(pendingStep);
           }
-        },
-      );
+
+          _steps.add(route);
+
+          if (_steps.contains(route)) {
+            await reportScreenChange(route.name);
+            _steps.remove(route);
+          }
+        } catch (e) {
+          // Sub-labelled to keep it from looking like a terminal failure on
+          // the outer [SCREEN.screenChanged] call, which already logged
+          // phase=exit by the time this deferred task runs.
+          LuciqLogger.I.e(
+            '[SCREEN.screenChanged.deferred] phase=error errorType=${e.runtimeType}',
+            tag: DebugTags.screenTracking,
+          );
+        }
+      });
       LuciqLogger.I.d(
         '[SCREEN.screenChanged] phase=exit',
         tag: DebugTags.screenTracking,
@@ -93,14 +87,7 @@ class LuciqNavigatorObserver extends NavigatorObserver {
     }
   }
 
-  /// Completes once [route]'s own transition has had time to finish: its
-  /// nominal duration, which on iOS the route's animation status does not
-  /// track (the controller reports completed while the page is still
-  /// sliding in). Unlike an idle-priority scheduler task, this does not wait
-  /// for every other animation on screen.
   Future<void> _afterTransition(Route route) {
-    // A route that is not in a navigator (as in unit tests) has no
-    // transition, and MaterialPageRoute needs its navigator to answer.
     if (route is! TransitionRoute || route.navigator == null) {
       return Future.value();
     }

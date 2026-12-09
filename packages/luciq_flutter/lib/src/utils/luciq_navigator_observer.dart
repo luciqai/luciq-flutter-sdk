@@ -16,6 +16,7 @@ class LuciqNavigatorObserver extends NavigatorObserver {
 
   final Duration _screenReportDelay;
   final List<LuciqRoute> _steps = [];
+  Future<void> _lastReport = Future.value();
 
   /// Reports [newRoute] once [transition] (defaults to [newRoute]) has
   /// finished animating.
@@ -51,7 +52,11 @@ class LuciqNavigatorObserver extends NavigatorObserver {
 
       // Not an idle-priority scheduler task: Flutter withholds those while
       // any ticker runs, so a screen with a spinner would never be reported.
-      _afterTransition(transition ?? newRoute).then((_) async {
+      // Chained so routes are reported in navigation order.
+      final previousReport = _lastReport;
+      _lastReport = _afterTransition(transition ?? newRoute)
+          .then((_) => previousReport)
+          .then((_) async {
         try {
           final pendingStep = _steps.isNotEmpty ? _steps.last : null;
           if (pendingStep != null) {

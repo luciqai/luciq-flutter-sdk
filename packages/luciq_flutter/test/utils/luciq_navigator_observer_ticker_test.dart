@@ -46,4 +46,37 @@ void main() {
 
     verify(mHost.reportScreenChange('/trips')).called(1);
   });
+
+  testWidgets(
+      'should report routes in navigation order when a shorter '
+      'transition overlaps a longer one', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigatorKey,
+        navigatorObservers: [LuciqNavigatorObserver()],
+        routes: {
+          '/': (_) => const SizedBox(),
+          '/trips': (_) => const SizedBox(),
+        },
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    clearInteractions(mHost);
+
+    navigatorKey.currentState!.pushNamed('/trips');
+    await tester.pump(const Duration(milliseconds: 100));
+    showDialog<void>(
+      context: navigatorKey.currentContext!,
+      routeSettings: const RouteSettings(name: 'loading'),
+      builder: (_) => const SizedBox(),
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    expect(
+      verify(mHost.reportScreenChange(captureAny)).captured,
+      ['/trips', 'loading'],
+    );
+  });
 }

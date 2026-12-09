@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:luciq_flutter/luciq_flutter.dart';
 import 'package:luciq_flutter/src/constants/debug_tags.dart';
 import 'package:luciq_flutter/src/models/luciq_route.dart';
@@ -18,7 +17,9 @@ class LuciqNavigatorObserver extends NavigatorObserver {
   final Duration _screenReportDelay;
   final List<LuciqRoute> _steps = [];
 
-  void screenChanged(Route newRoute) {
+  /// Reports [newRoute] as the screen on display once [transition] has
+  /// finished animating (the pushed route on push, the popped one on pop).
+  void screenChanged(Route newRoute, {Route? transition}) {
     LuciqLogger.I.d(
       '[SCREEN.screenChanged] phase=enter screenNameLength=${newRoute.settings.name?.length ?? 0}',
       tag: DebugTags.screenTracking,
@@ -48,11 +49,14 @@ class LuciqNavigatorObserver extends NavigatorObserver {
         }
       });
 
-      // Repro-steps reporting has its own animation delay, so defer it to
-      // avoid blocking the navigation frame.
-      //// ignore: invalid_null_aware_operator
-      SchedulerBinding.instance?.scheduleTask(
-        () async {
+      // Repro-steps reporting waits for the route transition so the frame
+      // shows the settled screen. It must not be an idle-priority scheduler
+      // task: Flutter withholds those while any animation ticker is running,
+      // so a screen that keeps animating (a spinner, a shimmer) would never
+      // report its route, leaving Session Replay without frames and user
+      // steps on "N/A".
+      _afterTransition(transition ?? newRoute).then(
+        (_) async {
           try {
             final pendingStep = _steps.isNotEmpty ? _steps.last : null;
             if (pendingStep != null) {
@@ -76,7 +80,6 @@ class LuciqNavigatorObserver extends NavigatorObserver {
             );
           }
         },
-        Priority.idle,
       );
       LuciqLogger.I.d(
         '[SCREEN.screenChanged] phase=exit',
@@ -90,6 +93,23 @@ class LuciqNavigatorObserver extends NavigatorObserver {
     }
   }
 
+  /// Completes once [route]'s own transition has had time to finish: its
+  /// nominal duration, which on iOS the route's animation status does not
+  /// track (the controller reports completed while the page is still
+  /// sliding in). Unlike an idle-priority scheduler task, this does not wait
+  /// for every other animation on screen.
+  Future<void> _afterTransition(Route route) {
+    // A route that is not in a navigator (as in unit tests) has no
+    // transition, and MaterialPageRoute needs its navigator to answer.
+    if (route is! TransitionRoute || route.navigator == null) {
+      return Future.value();
+    }
+    final duration = route.animation?.status == AnimationStatus.reverse
+        ? route.reverseTransitionDuration
+        : route.transitionDuration;
+    return Future.delayed(duration);
+  }
+
   Future<void> reportScreenChange(String name) async {
     // Wait for the animation to complete
     await Future.delayed(_screenReportDelay);
@@ -100,7 +120,7 @@ class LuciqNavigatorObserver extends NavigatorObserver {
   @override
   void didPop(Route route, Route? previousRoute) {
     if (previousRoute != null) {
-      screenChanged(previousRoute);
+      screenChanged(previousRoute, transition: route);
     }
   }
 

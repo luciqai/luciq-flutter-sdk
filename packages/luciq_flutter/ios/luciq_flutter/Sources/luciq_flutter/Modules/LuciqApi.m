@@ -126,6 +126,13 @@ extern void InitLuciqApi(id<FlutterBinaryMessenger> messenger) {
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags core] format:@"[Luciq.setUserData] phase=exit"];
 }
 
+
+- (void)setLuciqLogsEnabledIsEnabled:(NSNumber *)isEnabled error:(FlutterError *_Nullable *_Nonnull)error {
+    [LuciqFlutterLogger d:[LuciqFlutterDebugTags core] format:@"[Luciq.setLuciqLogsEnabled] phase=enter isEnabled=%@", ([isEnabled boolValue] ? @"true" : @"false")];
+    Luciq.luciqLogsEnabled = [isEnabled boolValue];
+    [LuciqFlutterLogger d:[LuciqFlutterDebugTags core] format:@"[Luciq.setLuciqLogsEnabled] phase=exit"];
+}
+
 - (void)logUserEventName:(NSString *)name parameters:(NSDictionary<NSString *, NSString *> *)parameters error:(FlutterError *_Nullable *_Nonnull)error {
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags core] format:@"[Luciq.logUserEvent] phase=enter nameLength=%lu parametersCount=%lu", (unsigned long)name.length, (unsigned long)parameters.count];
     if (parameters.count == 0) {
@@ -282,6 +289,17 @@ extern void InitLuciqApi(id<FlutterBinaryMessenger> messenger) {
         [Luciq setReproStepsFor:LCQIssueTypeSessionReplay withMode:resolvedSessionReplayMode];
     }
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags core] format:@"[Luciq.setReproStepsConfig] phase=exit"];
+}
+
+- (void)setReproStepsModeMode:(NSString *)mode error:(FlutterError *_Nullable *_Nonnull)error {
+    [LuciqFlutterLogger d:[LuciqFlutterDebugTags core] format:@"[Luciq.setReproStepsMode] phase=enter mode=%@", mode];
+    NSNumber *mapped = ArgsRegistry.reproModes[mode];
+    if (mapped == nil) {
+        [LuciqFlutterLogger e:[LuciqFlutterDebugTags core] format:@"[Luciq.setReproStepsMode] phase=error errorType=UnknownEnum mode=%@", mode];
+        return;
+    }
+    [Luciq setReproStepsMode:mapped.integerValue];
+    [LuciqFlutterLogger d:[LuciqFlutterDebugTags core] format:@"[Luciq.setReproStepsMode] phase=exit"];
 }
 
 - (UIImage *)getImageForAsset:(NSString *)assetName {

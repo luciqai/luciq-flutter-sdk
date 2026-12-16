@@ -58,14 +58,15 @@
 
 - (void)testGetSessionReplayLink {
     NSString *link = @"link";
-    id result = ^(NSString * result, FlutterError * error) {
-        XCTAssertEqualObjects(result, link);
-    };
+    XCTestExpectation *expectation = [self expectationWithDescription:@"Call completion handler"];
 
-    OCMStub([self.mSessionReplay sessionReplayLink]).andReturn(link);
-    [self.api getSessionReplayLinkCallId:@"callId" completion:result];
-    OCMVerify([self.mSessionReplay sessionReplayLink]);
+    OCMStub([self.mSessionReplay getSessionReplayLinkWithCompletionHandler:([OCMArg invokeBlockWithArgs:link, nil])]);
+    [self.api getSessionReplayLinkCallId:@"callId" completion:^(NSString *actual, FlutterError *error) {
+        XCTAssertEqualObjects(actual, link);
+        [expectation fulfill];
+    }];
 
+    [self waitForExpectations:@[expectation] timeout:5.0];
 }
 
 - (void)testSetScreenshotCapturingModeNavigation {

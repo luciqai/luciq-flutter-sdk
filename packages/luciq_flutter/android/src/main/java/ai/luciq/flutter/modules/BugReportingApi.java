@@ -64,6 +64,13 @@ public class BugReportingApi implements BugReportingPigeon.BugReportingHostApi {
     }
 
     @Override
+    public void showPrompt() {
+        LuciqFlutterLogger.d(LuciqFlutterDebugTags.BUG_REPORTING, "[BR.showPrompt] phase=enter");
+        BugReporting.show();
+        LuciqFlutterLogger.d(LuciqFlutterDebugTags.BUG_REPORTING, "[BR.showPrompt] phase=exit");
+    }
+
+    @Override
     public void setInvocationEvents(@NonNull List<String> events) {
         LuciqFlutterLogger.d(LuciqFlutterDebugTags.BUG_REPORTING, "[BR.setInvocationEvents] phase=enter eventsCount=" + events.size());
         LuciqInvocationEvent[] invocationEventsArray = new LuciqInvocationEvent[events.size()];
@@ -90,6 +97,14 @@ public class BugReportingApi implements BugReportingPigeon.BugReportingHostApi {
 
         BugReporting.setReportTypes(reportTypesArray);
         LuciqFlutterLogger.d(LuciqFlutterDebugTags.BUG_REPORTING, "[BR.setReportTypes] phase=exit");
+    }
+
+    @Override
+    public void setReportCategoriesScope(@NonNull List<String> identifiers) {
+        LuciqFlutterLogger.d(LuciqFlutterDebugTags.BUG_REPORTING,
+                "[BR.setReportCategoriesScope] phase=enter count=" + identifiers.size());
+        BugReporting.setReportCategoriesScope(identifiers.toArray(new String[0]));
+        LuciqFlutterLogger.d(LuciqFlutterDebugTags.BUG_REPORTING, "[BR.setReportCategoriesScope] phase=exit");
     }
 
     @Override

@@ -67,6 +67,13 @@ void main() {
     ).called(1);
   });
 
+  test('[getSessionReplayLink] should return null when there is no link',
+      () async {
+    when(mHost.getSessionReplayLink(any)).thenAnswer((_) async => null);
+
+    expect(await SessionReplay.getSessionReplayLink(), isNull);
+  });
+
   test('[setScreenshotCapturingMode] should call host method', () async {
     await SessionReplay.setScreenshotCapturingMode(
       ScreenshotCapturingMode.frequency,

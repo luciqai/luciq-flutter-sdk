@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/luciqai/luciq-ios-sdk",
       "state" : {
-        "revision" : "e6604d1191d1b91e5c3021a9dc1114f9b919850d",
-        "version" : "19.15.0"
+        "revision" : "1c297ef600f84ec48e887784552d576422081835",
+        "version" : "19.16.0"
       }
     }
   ],

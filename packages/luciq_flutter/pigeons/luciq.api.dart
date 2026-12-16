@@ -43,6 +43,9 @@ abstract class LuciqHostApi {
 
   void setAppVariant(String appVariant);
 
+  /// iOS only.
+  void setLuciqLogsEnabled(bool isEnabled);
+
   void logUserEvent(String name, Map<String, String> parameters);
 
   void logOut();
@@ -93,6 +96,8 @@ abstract class LuciqHostApi {
     String? crashMode,
     String? sessionReplayMode,
   );
+
+  void setReproStepsMode(String mode);
 
   void reportScreenChange(String screenName);
 

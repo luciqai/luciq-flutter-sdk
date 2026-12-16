@@ -10,8 +10,6 @@ Future<void> init(PatrolIntegrationTester $) async {
     debugLogsLevel: LogLevel.verbose,
   );
 
-  Luciq.setWelcomeMessageMode(WelcomeMessageMode.disabled);
-
   await $.pumpWidgetAndSettle(const MyApp());
   await $.native2.initialize();
 

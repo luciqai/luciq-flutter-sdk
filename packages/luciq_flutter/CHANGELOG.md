@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- **Private views**: Fix the `RenderBox was not laid out` error thrown when a screenshot is taken
+  before Flutter has laid out its first frame or a newly added private view.
 - **iOS hybrid apps**: Keep native masking in screenshots taken while a Flutter view is on
   screen. With `attachToNativeApp`, Dart's private views and auto-masked widgets are drawn on the
   SDK's natively masked capture, so native private views and auto-masked native views next to or

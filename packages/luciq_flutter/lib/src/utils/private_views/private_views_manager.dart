@@ -78,6 +78,10 @@ class PrivateViewsManager implements LuciqPrivateViewFlutterApi {
       return null;
     }
 
+    // A box that was never laid out was never painted: there is nothing to mask
+    // and reading its bounds throws.
+    if (renderObject is RenderBox && !renderObject.hasSize) return null;
+
     final globalOffset = _getRenderGlobalOffset(renderObject);
 
     // Case 1: RenderBox (e.g. Container, Text, etc.)
@@ -136,9 +140,10 @@ class PrivateViewsManager implements LuciqPrivateViewFlutterApi {
 
     final rootRenderObject =
         context.findRenderObject() as RenderRepaintBoundary?;
-    if (rootRenderObject is! RenderBox) return [];
+    // Native can ask for the rects before Flutter lays out its first frame.
+    if (rootRenderObject == null || !rootRenderObject.hasSize) return [];
 
-    final bounds = Offset.zero & rootRenderObject!.size;
+    final bounds = Offset.zero & rootRenderObject.size;
 
     final rects = <Rect>[];
 

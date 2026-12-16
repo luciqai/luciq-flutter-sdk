@@ -44,6 +44,9 @@
 - Support the iOS UIScene life cycle when capturing screenshots, replacing the deprecated
   `UIApplication.windows`.
 
+- Fix the `RenderBox was not laid out` error thrown when a screenshot is taken before Flutter has
+  laid out its first frame or a newly added private view.
+
 ### Deprecated
 
 - Deprecate `Luciq.show`. Use `BugReporting.show` instead.

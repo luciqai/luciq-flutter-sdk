@@ -183,6 +183,10 @@ public final class ArgsRegistry {
         put("CustomTextPlaceHolderKey.videoPressRecord", Key.VIDEO_RECORDING_FAB_BUBBLE_HINT);
         put("CustomTextPlaceHolderKey.conversationTextFieldHint", Key.CONVERSATION_TEXT_FIELD_HINT);
         put("CustomTextPlaceHolderKey.reportSuccessfullySent", Key.REPORT_SUCCESSFULLY_SENT);
+        put("CustomTextPlaceHolderKey.bugReportSuccessfullySent", Key.BUG_REPORT_SUCCESSFULLY_SENT);
+        put("CustomTextPlaceHolderKey.feedbackReportSuccessfullySent", Key.FEEDBACK_REPORT_SUCCESSFULLY_SENT);
+        put("CustomTextPlaceHolderKey.questionReportSuccessfullySent", Key.QUESTION_REPORT_SUCCESSFULLY_SENT);
+        put("CustomTextPlaceHolderKey.frustratingExperienceReportSuccessfullySent", Key.PROACTIVE_BUG_REPORT_SUCCESSFULLY_SENT);
 
         put("CustomTextPlaceHolderKey.betaWelcomeMessageWelcomeStepTitle", Key.BETA_WELCOME_MESSAGE_WELCOME_STEP_TITLE);
         put("CustomTextPlaceHolderKey.betaWelcomeMessageWelcomeStepContent", Key.BETA_WELCOME_MESSAGE_WELCOME_STEP_CONTENT);

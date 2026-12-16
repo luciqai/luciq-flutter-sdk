@@ -46,6 +46,24 @@ void main() {
     ).called(1);
   });
 
+  test('[show] should show the prompt when no report type is given', () async {
+    await BugReporting.show();
+
+    verify(
+      mHost.showPrompt(),
+    ).called(1);
+  });
+
+  test('[setReportCategoriesScope] should call host method', () async {
+    const identifiers = ['checkout-refund', 'payments'];
+
+    await BugReporting.setReportCategoriesScope(identifiers);
+
+    verify(
+      mHost.setReportCategoriesScope(identifiers),
+    ).called(1);
+  });
+
   test('[setInvocationEvents] should call host method', () async {
     const events = [InvocationEvent.screenshot];
 

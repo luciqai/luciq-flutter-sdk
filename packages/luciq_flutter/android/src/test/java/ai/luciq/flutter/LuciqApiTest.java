@@ -2,6 +2,7 @@ package ai.luciq.flutter;
 
 import static ai.luciq.flutter.util.GlobalMocks.reflected;
 import static ai.luciq.flutter.util.MockResult.makeResult;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -162,7 +163,11 @@ public class LuciqApiTest {
             String actualToken = (String) context.arguments().get(1);
             // Initializes Luciq with the correct token
             assertEquals(token, actualToken);
-            when(mock.setInvocationEvents(any())).thenReturn(mock);
+            // Initializes Luciq with the correct invocation events
+            assertArrayEquals(
+                    new LuciqInvocationEvent[]{LuciqInvocationEvent.FLOATING_BUTTON},
+                    (LuciqInvocationEvent[]) context.arguments().get(2)
+            );
             when(mock.setSdkDebugLogsLevel(anyInt())).thenReturn(mock);
         });
 
@@ -170,13 +175,11 @@ public class LuciqApiTest {
 
         Luciq.Builder builder = mLuciqBuilder.constructed().get(0);
 
-        // Initializes Luciq with correct the invocation events
         assertEquals(
                 "expected Luciq to be initialized using Luciq.Builder",
                 1,
                 mLuciqBuilder.constructed().size()
         );
-        verify(builder).setInvocationEvents(LuciqInvocationEvent.FLOATING_BUTTON);
         verify(builder).setSdkDebugLogsLevel(LogLevel.ERROR);
         verify(builder).setAppVariant(appVariant);
 
@@ -472,6 +475,13 @@ public class LuciqApiTest {
         verify(builder).build();
 
         mLuciq.verify(() -> Luciq.setReproConfigurations(config));
+    }
+
+    @Test
+    public void testSetReproStepsMode() {
+        api.setReproStepsMode("ReproStepsMode.enabledWithNoScreenshots");
+
+        mLuciq.verify(() -> Luciq.setReproStepsMode(ReproMode.EnableWithNoScreenshots));
     }
 
     @Test

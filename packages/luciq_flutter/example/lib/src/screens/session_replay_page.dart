@@ -70,16 +70,13 @@ class _SessionReplayPageState extends State<SessionReplayPage> {
         const SectionTitle('Enabling Session Replay Repro steps'),
         LuciqButton(
           key: const Key('luciq_sesssion_replay_repro_steps_disable'),
-          onPressed: () => Luciq.setReproStepsConfig(
-            sessionReplay: ReproStepsMode.disabled,
-          ),
+          onPressed: () => Luciq.setReproStepsMode(ReproStepsMode.disabled),
           text: "Disable Session Replay Repro steps",
           symanticLabel: 'luciq_sesssion_replay_repro_steps_disable',
         ),
         LuciqButton(
           key: const Key('luciq_sesssion_replay_repro_steps_enable'),
-          onPressed: () =>
-              Luciq.setReproStepsConfig(sessionReplay: ReproStepsMode.enabled),
+          onPressed: () => Luciq.setReproStepsMode(ReproStepsMode.enabled),
           text: "Enable Session Replay Repro steps",
           symanticLabel: 'luciq_sesssion_replay_repro_steps_enable',
         ),

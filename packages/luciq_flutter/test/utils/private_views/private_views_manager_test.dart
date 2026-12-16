@@ -157,5 +157,54 @@ void main() {
       final rects = manager.getRectsOfPrivateViews();
       expect(rects.length, 1);
     });
+
+    testWidgets('getRectsOfPrivateViews returns no rects before first layout',
+        (tester) async {
+      await tester.pumpWidget(
+        const LuciqWidget(
+          child: MaterialApp(
+            home: LuciqPrivateView(child: SizedBox(width: 50, height: 50)),
+          ),
+        ),
+        phase: EnginePhase.build,
+      );
+
+      expect(manager.getRectsOfPrivateViews(), isEmpty);
+
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      expect(manager.getRectsOfPrivateViews().length, 1);
+    });
+
+    testWidgets('getRectsOfPrivateViews skips private views not laid out yet',
+        (tester) async {
+      Widget app({required bool showSecond}) => LuciqWidget(
+            child: MaterialApp(
+              home: Column(
+                children: [
+                  const LuciqPrivateView(
+                    child: SizedBox(width: 50, height: 50),
+                  ),
+                  if (showSecond)
+                    const LuciqPrivateView(
+                      child: SizedBox(width: 50, height: 50),
+                    ),
+                ],
+              ),
+            ),
+          );
+
+      await tester.pumpWidget(app(showSecond: false));
+      await tester.pumpWidget(
+        app(showSecond: true),
+        phase: EnginePhase.build,
+      );
+
+      expect(manager.getRectsOfPrivateViews().length, 1);
+
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      expect(manager.getRectsOfPrivateViews().length, 2);
+    });
   });
 }

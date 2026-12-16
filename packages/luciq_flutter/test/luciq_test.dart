@@ -411,6 +411,35 @@ void main() {
     ).called(1);
   });
 
+  test('[setReproStepsMode] should call host method', () async {
+    const mode = ReproStepsMode.enabledWithNoScreenshots;
+
+    await Luciq.setReproStepsMode(mode);
+
+    verify(
+      mHost.setReproStepsMode(mode.toString()),
+    ).called(1);
+  });
+
+  test('[setLuciqLogsEnabled] should call host method on iOS', () async {
+    when(mBuildInfo.isIOS).thenReturn(true);
+
+    await Luciq.setLuciqLogsEnabled(false);
+
+    verify(
+      mHost.setLuciqLogsEnabled(false),
+    ).called(1);
+  });
+
+  test('[setLuciqLogsEnabled] should not call host method on Android',
+      () async {
+    when(mBuildInfo.isIOS).thenReturn(false);
+
+    await Luciq.setLuciqLogsEnabled(false);
+
+    verifyNever(mHost.setLuciqLogsEnabled(any));
+  });
+
   test('[setFont] should call host method', () async {
     const font = "fonts/OpenSans-Regular.ttf";
     when(mBuildInfo.isIOS).thenReturn(true);

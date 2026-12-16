@@ -35,10 +35,10 @@ PODS:
     - DKImagePickerController/PhotoGallery
     - Flutter
   - Flutter (1.0.0)
-  - Luciq (19.15.0)
-  - luciq_flutter (19.15.0):
+  - Luciq (19.16.0)
+  - luciq_flutter (19.16.0):
     - Flutter
-    - Luciq (= 19.15.0)
+    - Luciq (= 19.16.0)
   - OCMock (3.6)
   - patrol (0.0.1):
     - CocoaAsyncSocket (~> 7.6)
@@ -55,7 +55,7 @@ PODS:
 DEPENDENCIES:
   - file_picker (from `.symlinks/plugins/file_picker/ios`)
   - Flutter (from `Flutter`)
-  - Luciq (from `https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/19.15.0/Luciq.podspec`)
+  - Luciq (from `https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/19.16.0/Luciq.podspec`)
   - luciq_flutter (from `.symlinks/plugins/luciq_flutter/ios`)
   - OCMock (= 3.6)
   - patrol (from `.symlinks/plugins/patrol/darwin`)
@@ -76,7 +76,7 @@ EXTERNAL SOURCES:
   Flutter:
     :path: Flutter
   Luciq:
-    :podspec: https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/19.15.0/Luciq.podspec
+    :podspec: https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/19.16.0/Luciq.podspec
   luciq_flutter:
     :path: ".symlinks/plugins/luciq_flutter/ios"
   patrol:
@@ -90,8 +90,8 @@ SPEC CHECKSUMS:
   DKPhotoGallery: b3834fecb755ee09a593d7c9e389d8b5d6deed60
   file_picker: a0560bc09d61de87f12d246fc47d2119e6ef37be
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
-  Luciq: 34e0fb8545af21d1d3527535651bb1b19ffbc5be
-  luciq_flutter: cd8da654427720454357b361163bdb0a89828224
+  Luciq: f8afcce58869e59645355862cc96e8c6cdb6dac1
+  luciq_flutter: 95a26a8e6f582f6cd16221acd6d4d4116e568538
   OCMock: 5ea90566be239f179ba766fd9fbae5885040b992
   patrol: 51b76cc7c11a2933ee3e72482d930c75b9d4ec73
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf

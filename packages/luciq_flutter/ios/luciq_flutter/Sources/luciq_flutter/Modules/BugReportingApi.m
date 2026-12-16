@@ -47,6 +47,12 @@ extern void InitBugReportingApi(id<FlutterBinaryMessenger> messenger) {
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags bugReporting] format:@"[BR.show] phase=exit"];
 }
 
+- (void)showPromptWithError:(FlutterError *_Nullable *_Nonnull)error {
+    [LuciqFlutterLogger d:[LuciqFlutterDebugTags bugReporting] format:@"[BR.showPrompt] phase=enter"];
+    [LCQBugReporting show];
+    [LuciqFlutterLogger d:[LuciqFlutterDebugTags bugReporting] format:@"[BR.showPrompt] phase=exit"];
+}
+
 - (void)setInvocationEventsEvents:(NSArray<NSString *> *)events error:(FlutterError *_Nullable *_Nonnull)error {
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags bugReporting] format:@"[BR.setInvocationEvents] phase=enter count=%lu", (unsigned long)events.count];
     LCQInvocationEvent resolvedEvents = 0;
@@ -79,6 +85,12 @@ extern void InitBugReportingApi(id<FlutterBinaryMessenger> messenger) {
 
     [LCQBugReporting setPromptOptionsEnabledReportTypes:resolvedTypes];
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags bugReporting] format:@"[BR.setReportTypes] phase=exit"];
+}
+
+- (void)setReportCategoriesScopeIdentifiers:(NSArray<NSString *> *)identifiers error:(FlutterError *_Nullable *_Nonnull)error {
+    [LuciqFlutterLogger d:[LuciqFlutterDebugTags bugReporting] format:@"[BR.setReportCategoriesScope] phase=enter count=%lu", (unsigned long)identifiers.count];
+    LCQBugReporting.reportCategoriesScope = identifiers;
+    [LuciqFlutterLogger d:[LuciqFlutterDebugTags bugReporting] format:@"[BR.setReportCategoriesScope] phase=exit"];
 }
 
 - (void)setExtendedBugReportModeMode:(NSString *)mode error:(FlutterError *_Nullable *_Nonnull)error {

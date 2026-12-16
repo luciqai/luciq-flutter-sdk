@@ -313,6 +313,22 @@
     OCMVerify([self.mLuciq setReproStepsFor:LCQIssueTypeSessionReplay withMode:LCQUserStepsModeDisable]);
 }
 
+- (void)testSetReproStepsMode {
+    FlutterError *error;
+
+    [self.api setReproStepsModeMode:@"ReproStepsMode.enabledWithNoScreenshots" error:&error];
+
+    OCMVerify([self.mLuciq setReproStepsMode:LCQUserStepsModeEnabledWithNoScreenshots]);
+}
+
+- (void)testSetLuciqLogsEnabled {
+    FlutterError *error;
+
+    [self.api setLuciqLogsEnabledIsEnabled:@NO error:&error];
+
+    OCMVerify([self.mLuciq setLuciqLogsEnabled:NO]);
+}
+
 - (void)testReportScreenChange {
     NSString *screenName = @"HomeScreen";
     FlutterError *error;

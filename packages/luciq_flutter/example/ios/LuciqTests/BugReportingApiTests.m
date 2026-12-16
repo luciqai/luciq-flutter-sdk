@@ -38,6 +38,23 @@
     OCMVerify([self.mBugReporting showWithReportType:LCQBugReportingReportTypeBug options:LCQBugReportingOptionEmailFieldOptional | LCQBugReportingOptionDisablePostSendingDialog]);
 }
 
+- (void)testShowPrompt {
+    FlutterError *error;
+
+    [self.api showPromptWithError:&error];
+
+    OCMVerify([self.mBugReporting show]);
+}
+
+- (void)testSetReportCategoriesScope {
+    NSArray<NSString *> *identifiers = @[@"checkout-refund", @"payments"];
+    FlutterError *error;
+
+    [self.api setReportCategoriesScopeIdentifiers:identifiers error:&error];
+
+    OCMVerify([self.mBugReporting setReportCategoriesScope:identifiers]);
+}
+
 - (void)testSetInvocationEvents {
     NSArray<NSString *> *events = @[@"InvocationEvent.floatingButton", @"InvocationEvent.screenshot"];
     FlutterError *error;

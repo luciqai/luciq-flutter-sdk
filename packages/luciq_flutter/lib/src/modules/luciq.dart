@@ -95,6 +95,10 @@ enum CustomTextPlaceHolderKey {
   voiceMessagePressAndHoldToRecord,
   voiceMessageReleaseToAttach,
   reportSuccessfullySent,
+  bugReportSuccessfullySent,
+  feedbackReportSuccessfullySent,
+  questionReportSuccessfullySent,
+  frustratingExperienceReportSuccessfullySent,
   successDialogHeader,
   addVideo,
   videoPressRecord,
@@ -269,6 +273,9 @@ class Luciq {
 
   /// Shows the welcome message in a specific mode.
   /// [welcomeMessageMode] is an enum to set the welcome message mode to live, or beta.
+  @Deprecated(
+    'Scheduled for removal with no replacement.',
+  )
   static Future<void> showWelcomeMessageWithMode(
     WelcomeMessageMode welcomeMessageMode,
   ) =>
@@ -403,6 +410,9 @@ class Luciq {
       );
 
   /// Returns the user attribute associated with a given [key].
+  @Deprecated(
+    'Scheduled for removal with no replacement.',
+  )
   static Future<String?> getUserAttributeForKey(String key) =>
       hostCall<String?>(
         'Luciq.getUserAttributeForKey',
@@ -412,6 +422,9 @@ class Luciq {
       );
 
   /// A new Map containing all the currently set user attributes, or an empty Map if no user attributes have been set.
+  @Deprecated(
+    'Scheduled for removal with no replacement.',
+  )
   static Future<Map<String, String>?> getUserAttributes() => hostCall(
         'Luciq.getUserAttributes',
         () async {
@@ -424,6 +437,9 @@ class Luciq {
       );
 
   /// invoke sdk manually
+  @Deprecated(
+    'Scheduled for removal. Use BugReporting.show instead.',
+  )
   static Future<void> show() => hostCall(
         'Luciq.show',
         () => _host.show(),
@@ -545,6 +561,9 @@ class Luciq {
 
   /// Sets the welcome message mode to live, beta or disabled.
   /// [welcomeMessageMode] An enum to set the welcome message mode to live, beta or disabled.
+  @Deprecated(
+    'Scheduled for removal with no replacement.',
+  )
   static Future<void> setWelcomeMessageMode(
     WelcomeMessageMode welcomeMessageMode,
   ) =>
@@ -593,6 +612,9 @@ class Luciq {
   ///   sessionReplay: ReproStepsMode.enabled,
   /// );
   ///  ```
+  @Deprecated(
+    'Scheduled for removal. Use Luciq.setReproStepsMode instead.',
+  )
   static Future<void> setReproStepsConfig({
     ReproStepsMode? bug,
     ReproStepsMode? crash,
@@ -625,6 +647,27 @@ class Luciq {
       },
     );
   }
+
+  /// Sets one repro steps [mode] for every report type: bug reports, crash
+  /// reports and Session Replay.
+  ///
+  /// - [ReproStepsMode.enabled]: steps, each with a screenshot.
+  /// - [ReproStepsMode.enabledWithNoScreenshots]: steps without screenshots.
+  /// - [ReproStepsMode.disabled]: no steps and no screenshots.
+  ///
+  /// It also turns user steps on or off, so don't combine it with
+  /// [enableUserSteps]. Call it after [init].
+  ///
+  /// Example:
+  /// ```dart
+  /// Luciq.setReproStepsMode(ReproStepsMode.enabledWithNoScreenshots);
+  /// ```
+  static Future<void> setReproStepsMode(ReproStepsMode mode) => hostCall(
+        'Luciq.setReproStepsMode',
+        () => _host.setReproStepsMode(mode.toString()),
+        tag: DebugTags.core,
+        args: {'mode': mode},
+      );
 
   /// Sets a custom branding image logo with [light] and [dark] images for different color modes.
   ///
@@ -687,6 +730,22 @@ class Luciq {
         args: {'appVariantLength': appVariant.length},
       );
 
+  /// Enables or disables capturing the logs sent through [LuciqLog] in every
+  /// report, Session Replay included.
+  ///
+  /// Logs sent while disabled are dropped. Enabled by default if available in
+  /// your current plan. iOS only; it has no effect on Android.
+  static Future<void> setLuciqLogsEnabled(bool isEnabled) => hostCall(
+        'Luciq.setLuciqLogsEnabled',
+        () async {
+          if (LCQBuildInfo.I.isIOS) {
+            return _host.setLuciqLogsEnabled(isEnabled);
+          }
+        },
+        tag: DebugTags.core,
+        args: {'isEnabled': isEnabled, 'isIOS': LCQBuildInfo.I.isIOS},
+      );
+
   /// Sets a custom theme for Luciq UI elements.
   ///
   /// @param theme - Configuration object containing theme properties
@@ -719,6 +778,9 @@ class Luciq {
 
   /// Enables and disables user interaction steps.
   /// [boolean] isEnabled
+  @Deprecated(
+    'Scheduled for removal. Use Luciq.setReproStepsMode instead.',
+  )
   static Future<void> enableUserSteps(bool isEnabled) => hostCall(
         'Luciq.enableUserSteps',
         () => _host.setEnableUserSteps(isEnabled),

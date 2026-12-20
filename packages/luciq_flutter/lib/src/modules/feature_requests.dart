@@ -8,8 +8,23 @@ import 'package:luciq_flutter/src/utils/enum_converter.dart';
 import 'package:luciq_flutter/src/utils/host_call.dart';
 import 'package:meta/meta.dart';
 
-enum ActionType { requestNewFeature, addCommentToFeature }
+@Deprecated(
+  'Feature Requests is deprecated and will be removed in the next major release.',
+)
+enum ActionType {
+  @Deprecated(
+    'Feature Requests is deprecated and will be removed in the next major release.',
+  )
+  requestNewFeature,
+  @Deprecated(
+    'Feature Requests is deprecated and will be removed in the next major release.',
+  )
+  addCommentToFeature,
+}
 
+@Deprecated(
+  'Feature Requests is deprecated and will be removed in the next major release.',
+)
 class FeatureRequests {
   static var _host = FeatureRequestsHostApi();
 
@@ -21,6 +36,9 @@ class FeatureRequests {
   }
 
   /// Shows the UI for feature requests list
+  @Deprecated(
+    'Feature Requests is deprecated and will be removed in the next major release.',
+  )
   static Future<void> show() => hostCall(
         'FR.show',
         () => _host.show(),
@@ -32,6 +50,9 @@ class FeatureRequests {
   /// [isRequired] A boolean to indicate whether email
   /// field is required or not.
   /// [actionTypes] An enum that indicates which action types will have the isEmailFieldRequired
+  @Deprecated(
+    'Feature Requests is deprecated and will be removed in the next major release.',
+  )
   static Future<void> setEmailFieldRequired(
     bool isRequired,
     List<ActionType>? actionTypes,

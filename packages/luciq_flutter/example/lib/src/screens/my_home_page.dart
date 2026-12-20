@@ -91,6 +91,7 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void showFeatureRequests() {
+    // ignore: deprecated_member_use
     FeatureRequests.show();
   }
 

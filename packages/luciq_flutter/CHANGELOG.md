@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased](https://github.com/luciqai/luciq-flutter-sdk/compare/v19.15.0...dev)
+
+### Deprecated
+
+- Deprecate the Feature Requests APIs: `FeatureRequests`, `FeatureRequests.show`,
+  `FeatureRequests.setEmailFieldRequired`, `ActionType` and
+  `CustomTextPlaceHolderKey.requestFeatureDescription`. Feature Requests is deprecated and will
+  be removed in the next major release.
+
 ## [19.15.0](https://github.com/luciqai/luciq-flutter-sdk/compare/v19.15.0...v19.13.0)
 
 ### Changed

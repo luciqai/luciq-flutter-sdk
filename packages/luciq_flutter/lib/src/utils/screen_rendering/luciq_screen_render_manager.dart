@@ -7,6 +7,7 @@ import 'package:luciq_flutter/src/constants/debug_tags.dart';
 import 'package:luciq_flutter/src/models/luciq_frame_data.dart';
 import 'package:luciq_flutter/src/models/luciq_screen_render_data.dart';
 import 'package:luciq_flutter/src/modules/apm.dart';
+import 'package:luciq_flutter/src/utils/lcq_date_time.dart';
 import 'package:luciq_flutter/src/utils/luciq_logger.dart';
 import 'package:luciq_flutter/src/utils/screen_rendering/luciq_widget_binding_observer.dart';
 import 'package:meta/meta.dart';
@@ -29,8 +30,6 @@ class LuciqScreenRenderManager {
   late TimingsCallback _timingsCallback;
   late LuciqScreenRenderData _screenRenderForAutoUiTrace;
   late LuciqScreenRenderData _screenRenderForCustomUiTrace;
-  int _slowFramesTotalDurationMicro = 0;
-  int _frozenFramesTotalDurationMicro = 0;
   int? _epochOffset;
   bool _isTimingsListenerAttached = false;
   bool screenRenderEnabled = false;
@@ -83,7 +82,6 @@ class LuciqScreenRenderManager {
 
     if (_isTotalTimeLarge) {
       final micros = frameTiming.totalSpan.inMicroseconds;
-      _frozenFramesTotalDurationMicro += micros;
       _onDelayedFrameDetected(
         _getMicrosecondsSinceEpoch(
           frameTiming.timestampInMicroseconds(FramePhase.vsyncStart),
@@ -95,7 +93,6 @@ class LuciqScreenRenderManager {
 
     if (_isUiSlow) {
       final micros = frameTiming.buildDuration.inMicroseconds;
-      _slowFramesTotalDurationMicro += micros;
       _onDelayedFrameDetected(
         _getMicrosecondsSinceEpoch(
           frameTiming.timestampInMicroseconds(FramePhase.buildStart),
@@ -107,7 +104,6 @@ class LuciqScreenRenderManager {
 
     if (_isRasterSlow) {
       final micros = frameTiming.rasterDuration.inMicroseconds;
-      _slowFramesTotalDurationMicro += micros;
       _onDelayedFrameDetected(
         _getMicrosecondsSinceEpoch(
           frameTiming.timestampInMicroseconds(FramePhase.rasterStart),
@@ -129,10 +125,17 @@ class LuciqScreenRenderManager {
 
     if (type == UiTraceType.custom) {
       _screenRenderForCustomUiTrace.traceId = traceId;
+      _screenRenderForCustomUiTrace.startTimeMicro =
+          LCQDateTime.I.now().microsecondsSinceEpoch;
     }
 
     if (type == UiTraceType.auto) {
       _screenRenderForAutoUiTrace.traceId = traceId;
+      // An auto UI trace id is its start time in milliseconds since epoch, the
+      // start the native trace was opened with. The collector itself starts
+      // later, after the trace is validated.
+      _screenRenderForAutoUiTrace.startTimeMicro =
+          traceId * Duration.microsecondsPerMillisecond;
     }
   }
 
@@ -264,8 +267,10 @@ class LuciqScreenRenderManager {
   /// Initialize the static variables
   Future<void> _initStaticValues() async {
     _timingsCallback = (timings) {
-      // Establish the offset on the first available timing.
-      _epochOffset ??= _getEpochOffset(timings.first);
+      // Timings arrive in batches (about once a second in release mode), so
+      // anchor the offset to the batch's newest frame, which finished closest
+      // to now. The oldest frame can be up to a batch delay old.
+      _epochOffset = _getEpochOffset(timings.last);
 
       for (final frameTiming in timings) {
         analyzeFrameTiming(frameTiming);
@@ -296,9 +301,9 @@ class LuciqScreenRenderManager {
     ); // round the result to the nearest 2 precision digits
   }
 
-  int _getEpochOffset(FrameTiming firstPatchedFrameTiming) {
+  int _getEpochOffset(FrameTiming newestFrameTiming) {
     return DateTime.now().microsecondsSinceEpoch -
-        firstPatchedFrameTiming.timestampInMicroseconds(FramePhase.vsyncStart);
+        newestFrameTiming.timestampInMicroseconds(FramePhase.rasterFinish);
   }
 
   /// Add a frame observer by calling [WidgetsBinding.instance.addTimingsCallback]
@@ -319,8 +324,6 @@ class LuciqScreenRenderManager {
 
   /// Reset the memory cashed data
   void _resetCachedFrameData() {
-    _slowFramesTotalDurationMicro = 0;
-    _frozenFramesTotalDurationMicro = 0;
     _delayedFrames.clear();
   }
 
@@ -370,41 +373,35 @@ class LuciqScreenRenderManager {
   /// Add the memory cashed data to the objects that will be synced asynchronously to the native side.
   void _saveCollectedData() {
     if (_screenRenderForAutoUiTrace.isActive) {
-      _updateAutoUiData();
+      _addCollectedFrames(_screenRenderForAutoUiTrace);
     }
     if (_screenRenderForCustomUiTrace.isActive) {
-      _updateCustomUiData();
+      _addCollectedFrames(_screenRenderForCustomUiTrace);
     }
   }
 
-  /// Updates the custom UI trace screen render data with the currently collected
-  /// frame information and durations.
+  /// Adds the collected frames that started at or after the trace's start to
+  /// [screenRenderData], with their slow and frozen durations.
   ///
-  /// This method accumulates the total duration of slow and frozen frames (in microseconds)
-  /// for the custom UI trace, and appends the list of delayed frames collected so far
-  /// to the trace's frame data. This prepares the custom UI trace data to be reported
-  /// or synced with the native side.
-  void _updateCustomUiData() {
-    _screenRenderForCustomUiTrace.slowFramesTotalDurationMicro +=
-        _slowFramesTotalDurationMicro;
-    _screenRenderForCustomUiTrace.frozenFramesTotalDurationMicro +=
-        _frozenFramesTotalDurationMicro;
-    _screenRenderForCustomUiTrace.frameData.addAll(_delayedFrames);
-  }
+  /// Timings arrive up to a batch late, so the collected frames can include
+  /// frames drawn before the trace started (the previous screen and the route
+  /// transition), which would otherwise push a short visit above 100% slow
+  /// frames.
+  void _addCollectedFrames(LuciqScreenRenderData screenRenderData) {
+    final startTimeMicro = screenRenderData.startTimeMicro ?? 0;
+    final frozenThresholdMicro =
+        _frozenFrameThresholdMs * Duration.microsecondsPerMillisecond;
 
-  /// Updates the auto UI trace screen render data with the currently collected
-  /// frame information and durations.
-  ///
-  /// This method accumulates the total duration of slow and frozen frames (in microseconds)
-  /// for the auto UI trace, and appends the list of delayed frames collected so far
-  /// to the trace's frame data. This prepares the auto UI trace data to be reported
-  /// or synced with the native side.
-  void _updateAutoUiData() {
-    _screenRenderForAutoUiTrace.slowFramesTotalDurationMicro +=
-        _slowFramesTotalDurationMicro;
-    _screenRenderForAutoUiTrace.frozenFramesTotalDurationMicro +=
-        _frozenFramesTotalDurationMicro;
-    _screenRenderForAutoUiTrace.frameData.addAll(_delayedFrames);
+    for (final frame in _delayedFrames) {
+      if (frame.startTimeTimestamp < startTimeMicro) continue;
+
+      if (frame.duration >= frozenThresholdMicro) {
+        screenRenderData.frozenFramesTotalDurationMicro += frame.duration;
+      } else {
+        screenRenderData.slowFramesTotalDurationMicro += frame.duration;
+      }
+      screenRenderData.frameData.add(frame);
+    }
   }
 
   /// @nodoc
@@ -458,7 +455,5 @@ class LuciqScreenRenderManager {
   @visibleForTesting
   void setFrameData(LuciqScreenRenderData data) {
     _delayedFrames.addAll(data.frameData);
-    _frozenFramesTotalDurationMicro = data.frozenFramesTotalDurationMicro;
-    _slowFramesTotalDurationMicro = data.slowFramesTotalDurationMicro;
   }
 }

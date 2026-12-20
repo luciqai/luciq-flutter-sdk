@@ -436,6 +436,64 @@ void main() {
     });
   });
 
+  group('frames collected before the trace started', () {
+    Map<String, Object?> reportedAutoData() =>
+        verify(mApmHost.endScreenRenderForAutoUiTrace(captureAny))
+            .captured
+            .single as Map<String, Object?>;
+
+    test('are not reported for an auto UI trace', () {
+      // An auto UI trace id is its start in milliseconds since epoch.
+      const traceId = 1000;
+      const traceStartMicro = traceId * 1000;
+      manager.startScreenRenderCollectorForTraceId(traceId);
+      manager.setFrameData(
+        LuciqScreenRenderData(
+          frameData: [
+            LuciqFrameData(traceStartMicro - 1, 500000),
+            LuciqFrameData(traceStartMicro, 20000),
+            LuciqFrameData(traceStartMicro + 50000, 800000),
+          ],
+        ),
+      );
+
+      manager.endScreenRenderCollector();
+
+      final data = reportedAutoData();
+      expect(data['frameData'], [
+        [traceStartMicro, 20000],
+        [traceStartMicro + 50000, 800000],
+      ]);
+      expect(data['slowFramesTotalDuration'], 20000);
+      expect(data['frozenFramesTotalDuration'], 800000);
+    });
+
+    test('are not reported for a custom UI trace', () {
+      final beforeStartMicro = DateTime.now().microsecondsSinceEpoch - 1000000;
+      manager.startScreenRenderCollectorForTraceId(0, UiTraceType.custom);
+      final afterStartMicro = DateTime.now().microsecondsSinceEpoch + 1;
+      manager.setFrameData(
+        LuciqScreenRenderData(
+          frameData: [
+            LuciqFrameData(beforeStartMicro, 30000),
+            LuciqFrameData(afterStartMicro, 40000),
+          ],
+        ),
+      );
+
+      manager.endScreenRenderCollector(UiTraceType.custom);
+
+      final data = verify(mApmHost.endScreenRenderForCustomUiTrace(captureAny))
+          .captured
+          .single as Map<String, Object?>;
+      expect(data['frameData'], [
+        [afterStartMicro, 40000],
+      ]);
+      expect(data['slowFramesTotalDuration'], 40000);
+      expect(data['frozenFramesTotalDuration'], 0);
+    });
+  });
+
   group('LuciqScreenRenderManager() error handling', () {
     late LuciqScreenRenderManager realManager;
     late MockLuciqLogger mLuciqLogger;

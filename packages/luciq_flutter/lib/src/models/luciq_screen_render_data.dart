@@ -7,6 +7,10 @@ class LuciqScreenRenderData {
   int slowFramesTotalDurationMicro;
   int frozenFramesTotalDurationMicro;
   int? endTimeMicro;
+
+  /// Start of the trace in microseconds since epoch. Frames that started
+  /// earlier are not counted for it.
+  int? startTimeMicro;
   List<LuciqFrameData> frameData;
 
   LuciqScreenRenderData({
@@ -25,6 +29,7 @@ class LuciqScreenRenderData {
 
   void clear() {
     traceId = -1;
+    startTimeMicro = null;
     frozenFramesTotalDurationMicro = 0;
     slowFramesTotalDurationMicro = 0;
     frameData.clear();

@@ -160,14 +160,25 @@ void main() {
 
     testWidgets('getRectsOfPrivateViews returns no rects before first layout',
         (tester) async {
+      final show = ValueNotifier<bool>(false);
       await tester.pumpWidget(
-        const LuciqWidget(
+        LuciqWidget(
           child: MaterialApp(
-            home: LuciqPrivateView(child: SizedBox(width: 50, height: 50)),
+            home: ValueListenableBuilder<bool>(
+              valueListenable: show,
+              builder: (_, value, __) => value
+                  ? const LuciqPrivateView(
+                      child: SizedBox(width: 50, height: 50),
+                    )
+                  : const SizedBox(),
+            ),
           ),
         ),
-        phase: EnginePhase.build,
       );
+
+      // pumpWidget's `phase` is not available on older Flutter versions.
+      show.value = true;
+      await tester.pump(null, EnginePhase.build);
 
       expect(manager.getRectsOfPrivateViews(), isEmpty);
 
@@ -178,27 +189,30 @@ void main() {
 
     testWidgets('getRectsOfPrivateViews skips private views not laid out yet',
         (tester) async {
-      Widget app({required bool showSecond}) => LuciqWidget(
-            child: MaterialApp(
-              home: Column(
+      final showSecond = ValueNotifier<bool>(false);
+      await tester.pumpWidget(
+        LuciqWidget(
+          child: MaterialApp(
+            home: ValueListenableBuilder<bool>(
+              valueListenable: showSecond,
+              builder: (_, value, __) => Column(
                 children: [
                   const LuciqPrivateView(
                     child: SizedBox(width: 50, height: 50),
                   ),
-                  if (showSecond)
+                  if (value)
                     const LuciqPrivateView(
                       child: SizedBox(width: 50, height: 50),
                     ),
                 ],
               ),
             ),
-          );
-
-      await tester.pumpWidget(app(showSecond: false));
-      await tester.pumpWidget(
-        app(showSecond: true),
-        phase: EnginePhase.build,
+          ),
+        ),
       );
+
+      showSecond.value = true;
+      await tester.pump(null, EnginePhase.build);
 
       expect(manager.getRectsOfPrivateViews().length, 1);
 

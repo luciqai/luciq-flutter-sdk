@@ -31,6 +31,7 @@ void main() {
 
   test('[setNetworkLogsEnabled] should call host method', () async {
     const isEnabled = true;
+    // ignore: deprecated_member_use_from_same_package
     await SessionReplay.setNetworkLogsEnabled(isEnabled);
 
     verify(
@@ -40,6 +41,7 @@ void main() {
 
   test('[setLuciqLogsEnabled] should call host method', () async {
     const isEnabled = true;
+    // ignore: deprecated_member_use_from_same_package
     await SessionReplay.setLuciqLogsEnabled(isEnabled);
 
     verify(
@@ -49,6 +51,7 @@ void main() {
 
   test('[setUserStepsEnabled] should call host method', () async {
     const isEnabled = true;
+    // ignore: deprecated_member_use_from_same_package
     await SessionReplay.setUserStepsEnabled(isEnabled);
 
     verify(

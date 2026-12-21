@@ -659,7 +659,7 @@ class Luciq {
   /// - [ReproStepsMode.disabled]: no steps and no screenshots.
   ///
   /// It also turns user steps on or off, so don't combine it with
-  /// [enableUserSteps]. Call it after [init].
+  /// `enableUserSteps`. Call it after [init].
   ///
   /// Example:
   /// ```dart

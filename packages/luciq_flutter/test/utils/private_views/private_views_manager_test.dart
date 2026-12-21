@@ -1,3 +1,5 @@
+// Needed for Uint8List on Flutter versions whose foundation doesn't export it.
+// ignore: unnecessary_import
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 

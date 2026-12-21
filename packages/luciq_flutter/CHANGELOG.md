@@ -30,7 +30,7 @@
   ```
 
 - Bump Luciq Android SDK to
-  v19.18.0. [See release notes](https://github.com/luciqai/luciq-android-sdk/releases/tag/v19.18.0).
+  v19.18.1. [See release notes](https://github.com/luciqai/luciq-android-sdk/releases/tag/v19.18.1).
 
 - The welcome message is now disabled by default. Apps that already set a welcome message mode are
   not affected.

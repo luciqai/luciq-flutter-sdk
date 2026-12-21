@@ -118,6 +118,9 @@ enum CustomTextPlaceHolderKey {
   reportBugDescription,
   reportFeedbackDescription,
   reportQuestionDescription,
+  @Deprecated(
+    'Feature Requests is deprecated and will be removed in the next major release.',
+  )
   requestFeatureDescription,
   discardAlertTitle,
   discardAlertMessage,

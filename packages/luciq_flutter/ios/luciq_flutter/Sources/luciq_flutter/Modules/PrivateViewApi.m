@@ -56,8 +56,20 @@ static long long currentTimeMillis;
     CGSize imageSize = UIScreen.mainScreen.bounds.size;
     UIGraphicsBeginImageContextWithOptions(imageSize, NO, UIScreen.mainScreen.scale);
 
-    // Iterate over all windows, including the keyboard window
-    for (UIWindow *window in UIApplication.sharedApplication.windows) {
+    // Collect the windows of every scene, including the keyboard window
+    NSMutableArray<UIWindow *> *windows = [NSMutableArray array];
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if ([scene isKindOfClass:[UIWindowScene class]]) {
+            [windows addObjectsFromArray:((UIWindowScene *)scene).windows];
+        }
+    }
+
+    // UIWindowScene doesn't document the order of its windows; draw back to front
+    [windows sortWithOptions:NSSortStable usingComparator:^NSComparisonResult(UIWindow *first, UIWindow *second) {
+        return [@(first.windowLevel) compare:@(second.windowLevel)];
+    }];
+
+    for (UIWindow *window in windows) {
         [window drawViewHierarchyInRect:window.bounds afterScreenUpdates:YES];
     }
 

@@ -31,6 +31,7 @@ void main() {
 
   test('[setNetworkLogsEnabled] should call host method', () async {
     const isEnabled = true;
+    // ignore: deprecated_member_use_from_same_package
     await SessionReplay.setNetworkLogsEnabled(isEnabled);
 
     verify(
@@ -40,6 +41,7 @@ void main() {
 
   test('[setLuciqLogsEnabled] should call host method', () async {
     const isEnabled = true;
+    // ignore: deprecated_member_use_from_same_package
     await SessionReplay.setLuciqLogsEnabled(isEnabled);
 
     verify(
@@ -49,6 +51,7 @@ void main() {
 
   test('[setUserStepsEnabled] should call host method', () async {
     const isEnabled = true;
+    // ignore: deprecated_member_use_from_same_package
     await SessionReplay.setUserStepsEnabled(isEnabled);
 
     verify(
@@ -65,6 +68,13 @@ void main() {
     verify(
       mHost.getSessionReplayLink(any),
     ).called(1);
+  });
+
+  test('[getSessionReplayLink] should return null when there is no link',
+      () async {
+    when(mHost.getSessionReplayLink(any)).thenAnswer((_) async => null);
+
+    expect(await SessionReplay.getSessionReplayLink(), isNull);
   });
 
   test('[setScreenshotCapturingMode] should call host method', () async {

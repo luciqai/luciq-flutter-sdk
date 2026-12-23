@@ -1,8 +1,64 @@
 # Changelog
 
-## [Unreleased](https://github.com/luciqai/luciq-flutter-sdk/compare/v19.15.0...dev)
+## [19.16.0](https://github.com/luciqai/luciq-flutter-sdk/compare/v19.16.0...v19.15.0)
+
+### Added
+
+- Add `Luciq.setReproStepsMode` to set one repro steps mode for bug reports, crash reports and
+  Session Replay.
+
+- `BugReporting.show` can now be called without arguments to open the bug reporting prompt.
+
+- Add `BugReporting.setReportCategoriesScope` to limit the report categories users see by their
+  dashboard identifiers.
+
+- Add `Luciq.setLuciqLogsEnabled` to control capturing Luciq logs across all reports. iOS only.
+
+- Add `CustomTextPlaceHolderKey` values to customize the confirmation message per report type:
+  `bugReportSuccessfullySent`, `feedbackReportSuccessfullySent`, `questionReportSuccessfullySent`
+  and `frustratingExperienceReportSuccessfullySent`.
+
+### Changed
+
+- Bump Luciq iOS SDK to
+  v19.16.0. [See release notes](https://github.com/luciqai/luciq-ios-sdk/releases/tag/19.16.0).
+
+  > **Warning:** Luciq iOS SDK v19.16.0 is not available on CocoaPods trunk. If your app integrates Flutter plugins through CocoaPods, add the line below to the app target in your `ios/Podfile`, or switch to Swift Package Manager. Do not add it when Swift Package Manager is enabled.
+
+  ```ruby
+  pod 'Luciq', :podspec => 'https://raw.githubusercontent.com/luciqai/luciq-ios-sdk/19.16.0/Luciq.podspec'
+  ```
+
+- Bump Luciq Android SDK to
+  v19.18.1. [See release notes](https://github.com/luciqai/luciq-android-sdk/releases/tag/v19.18.1).
+
+- The welcome message is now disabled by default. Apps that already set a welcome message mode are
+  not affected.
+
+### Fixed
+
+- Report route changes while an animation is running, such as a loading spinner. Session Replay
+  sessions on those screens had no Flutter frames and their user steps showed "N/A".
+  ([#98](https://github.com/luciqai/luciq-flutter-sdk/pull/98))
+
+- Support the iOS UIScene life cycle when capturing screenshots, replacing the deprecated
+  `UIApplication.windows`.
+
+- Fix the `RenderBox was not laid out` error thrown when a screenshot is taken before Flutter has
+  laid out its first frame or a newly added private view.
 
 ### Deprecated
+
+- Deprecate `Luciq.show`. Use `BugReporting.show` instead.
+
+- Deprecate `Luciq.setReproStepsConfig`, `Luciq.enableUserSteps` and
+  `SessionReplay.setUserStepsEnabled`. Use `Luciq.setReproStepsMode` instead.
+
+- Deprecate `SessionReplay.setLuciqLogsEnabled`. On iOS, use `Luciq.setLuciqLogsEnabled` instead.
+
+- Deprecate `SessionReplay.setNetworkLogsEnabled`, `Luciq.setWelcomeMessageMode`,
+  `Luciq.showWelcomeMessageWithMode`, `Luciq.getUserAttributeForKey`, `Luciq.getUserAttributes` and
+  `BugReporting.addUserConsents` with no replacement.
 
 - Deprecate the Feature Requests APIs: `FeatureRequests`, `FeatureRequests.show`,
   `FeatureRequests.setEmailFieldRequired`, `ActionType` and

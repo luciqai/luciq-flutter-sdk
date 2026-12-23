@@ -219,6 +219,25 @@ class BugReporting implements BugReportingFlutterApi {
     );
   }
 
+  /// Limits the report categories users see to the ones with these
+  /// [identifiers], as shown in your dashboard's Report Categories settings.
+  ///
+  /// If exactly one identifier matches, that category is preselected. Pass an
+  /// empty list to show all categories again. The scope isn't persisted, so
+  /// set it on every launch, after [Luciq.init].
+  ///
+  /// Example:
+  /// ```dart
+  /// BugReporting.setReportCategoriesScope(['checkout-refund', 'payments']);
+  /// ```
+  static Future<void> setReportCategoriesScope(List<String> identifiers) =>
+      hostCall(
+        'BR.setReportCategoriesScope',
+        () => _host.setReportCategoriesScope(identifiers),
+        tag: DebugTags.bugReporting,
+        args: {'count': identifiers.length},
+      );
+
   /// Sets whether the extended bug report mode should be disabled, enabled with
   /// required fields or enabled with optional fields.
   /// [extendedBugReportMode] ExtendedBugReportMode enum
@@ -275,17 +294,24 @@ class BugReporting implements BugReportingFlutterApi {
         args: {'position': position},
       );
 
-  /// Invoke bug reporting with report type and options.
+  /// Opens Bug Reporting.
+  ///
+  /// Without a [reportType], the user picks one from the prompt, and
+  /// [invocationOptions] is ignored.
   /// [reportType] type
   /// [invocationOptions]  List of invocation options
-  static Future<void> show(
-    ReportType reportType,
+  static Future<void> show([
+    ReportType? reportType,
     List<InvocationOption>? invocationOptions,
-  ) =>
+  ]) =>
       hostCall(
         'BR.show',
-        () =>
-            _host.show(reportType.toString(), invocationOptions.mapToString()),
+        () => reportType == null
+            ? _host.showPrompt()
+            : _host.show(
+                reportType.toString(),
+                invocationOptions.mapToString(),
+              ),
         tag: DebugTags.bugReporting,
         args: {
           'reportType': reportType,
@@ -379,6 +405,9 @@ class BugReporting implements BugReportingFlutterApi {
   /// [mandatory] Whether the user must agree to this item before submitting a report.
   ///  [checked] Whether the consent checkbox is pre-selected.
   ///  [actionType] A string representing the action type to map to SDK behavior.
+  @Deprecated(
+    'Scheduled for removal with no replacement.',
+  )
   static Future<void> addUserConsents({
     required String key,
     required String description,

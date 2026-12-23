@@ -54,6 +54,9 @@ class SessionReplay {
   /// ```dart
   /// await SessionReplay.setNetworkLogsEnabled(true);
   /// ```
+  @Deprecated(
+    'Scheduled for removal with no replacement.',
+  )
   static Future<void> setNetworkLogsEnabled(bool isEnabled) => hostCall(
         'SR.setNetworkLogsEnabled',
         () => _host.setNetworkLogsEnabled(isEnabled),
@@ -69,6 +72,9 @@ class SessionReplay {
   /// ```dart
   /// await SessionReplay.setLuciqLogsEnabled(true);
   /// ```
+  @Deprecated(
+    'Scheduled for removal. On iOS, use Luciq.setLuciqLogsEnabled instead.',
+  )
   static Future<void> setLuciqLogsEnabled(bool isEnabled) => hostCall(
         'SR.setLuciqLogsEnabled',
         () => _host.setLuciqLogsEnabled(isEnabled),
@@ -84,6 +90,9 @@ class SessionReplay {
   /// ```dart
   /// await SessionReplay.setUserStepsEnabled(true);
   /// ```
+  @Deprecated(
+    'Scheduled for removal. Use Luciq.setReproStepsMode instead.',
+  )
   static Future<void> setUserStepsEnabled(bool isEnabled) => hostCall(
         'SR.setUserStepsEnabled',
         () => _host.setUserStepsEnabled(isEnabled),
@@ -100,7 +109,7 @@ class SessionReplay {
   /// ```
   static Future<String?> getSessionReplayLink() {
     final callId = CallId.next();
-    return hostCall(
+    return hostCall<String?>(
       'SR.getSessionReplayLink',
       () => _host.getSessionReplayLink(callId),
       tag: DebugTags.sessionReplay,

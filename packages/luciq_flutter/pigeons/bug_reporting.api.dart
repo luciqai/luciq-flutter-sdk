@@ -10,8 +10,10 @@ abstract class BugReportingFlutterApi {
 abstract class BugReportingHostApi {
   void setEnabled(bool isEnabled);
   void show(String reportType, List<String> invocationOptions);
+  void showPrompt();
   void setInvocationEvents(List<String> events);
   void setReportTypes(List<String> types);
+  void setReportCategoriesScope(List<String> identifiers);
   void setExtendedBugReportMode(String mode);
   void setInvocationOptions(List<String> options);
   void setFloatingButtonEdge(String edge, int offset);

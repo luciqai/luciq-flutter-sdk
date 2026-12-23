@@ -111,6 +111,7 @@ void main() {
   });
 
   test('[show] should call host method', () async {
+    // ignore: deprecated_member_use_from_same_package
     await Luciq.show();
 
     verify(
@@ -121,6 +122,7 @@ void main() {
   test('[showWelcomeMessageWithMode] should call host method', () async {
     const mode = WelcomeMessageMode.beta;
 
+    // ignore: deprecated_member_use_from_same_package
     await Luciq.showWelcomeMessageWithMode(mode);
 
     verify(
@@ -216,6 +218,7 @@ void main() {
   test('[setWelcomeMessageMode] should call host method', () async {
     const mode = WelcomeMessageMode.beta;
 
+    // ignore: deprecated_member_use_from_same_package
     await Luciq.setWelcomeMessageMode(mode);
 
     verify(
@@ -333,6 +336,7 @@ void main() {
     const attribute = "User Attribute";
     when(mHost.getUserAttributeForKey(key)).thenAnswer((_) async => attribute);
 
+    // ignore: deprecated_member_use_from_same_package
     final result = await Luciq.getUserAttributeForKey(key);
 
     expect(result, attribute);
@@ -345,6 +349,7 @@ void main() {
     const attributes = {"attr-key": "User Attribute"};
     when(mHost.getUserAttributes()).thenAnswer((_) async => attributes);
 
+    // ignore: deprecated_member_use_from_same_package
     final result = await Luciq.getUserAttributes();
 
     expect(result, attributes);
@@ -360,6 +365,7 @@ void main() {
 
     when(mBuildInfo.isIOS).thenReturn(false);
 
+    // ignore: deprecated_member_use_from_same_package
     await Luciq.setReproStepsConfig(
       bug: bug,
       crash: crash,
@@ -380,6 +386,7 @@ void main() {
       () async {
     const all = ReproStepsMode.enabled;
 
+    // ignore: deprecated_member_use_from_same_package
     await Luciq.setReproStepsConfig(all: all);
 
     verify(
@@ -409,6 +416,35 @@ void main() {
     verify(
       mHost.reportScreenChange(screen),
     ).called(1);
+  });
+
+  test('[setReproStepsMode] should call host method', () async {
+    const mode = ReproStepsMode.enabledWithNoScreenshots;
+
+    await Luciq.setReproStepsMode(mode);
+
+    verify(
+      mHost.setReproStepsMode(mode.toString()),
+    ).called(1);
+  });
+
+  test('[setLuciqLogsEnabled] should call host method on iOS', () async {
+    when(mBuildInfo.isIOS).thenReturn(true);
+
+    await Luciq.setLuciqLogsEnabled(false);
+
+    verify(
+      mHost.setLuciqLogsEnabled(false),
+    ).called(1);
+  });
+
+  test('[setLuciqLogsEnabled] should not call host method on Android',
+      () async {
+    when(mBuildInfo.isIOS).thenReturn(false);
+
+    await Luciq.setLuciqLogsEnabled(false);
+
+    verifyNever(mHost.setLuciqLogsEnabled(any));
   });
 
   test('[setFont] should call host method', () async {

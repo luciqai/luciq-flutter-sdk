@@ -1,3 +1,5 @@
+// Needed for Uint8List on Flutter versions whose foundation doesn't export it.
+// ignore: unnecessary_import
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -156,6 +158,69 @@ void main() {
 
       final rects = manager.getRectsOfPrivateViews();
       expect(rects.length, 1);
+    });
+
+    testWidgets('getRectsOfPrivateViews returns no rects before first layout',
+        (tester) async {
+      final show = ValueNotifier<bool>(false);
+      await tester.pumpWidget(
+        LuciqWidget(
+          child: MaterialApp(
+            home: ValueListenableBuilder<bool>(
+              valueListenable: show,
+              builder: (_, value, __) => value
+                  ? const LuciqPrivateView(
+                      child: SizedBox(width: 50, height: 50),
+                    )
+                  : const SizedBox(),
+            ),
+          ),
+        ),
+      );
+
+      // pumpWidget's `phase` is not available on older Flutter versions.
+      show.value = true;
+      await tester.pump(null, EnginePhase.build);
+
+      expect(manager.getRectsOfPrivateViews(), isEmpty);
+
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      expect(manager.getRectsOfPrivateViews().length, 1);
+    });
+
+    testWidgets('getRectsOfPrivateViews skips private views not laid out yet',
+        (tester) async {
+      final showSecond = ValueNotifier<bool>(false);
+      await tester.pumpWidget(
+        LuciqWidget(
+          child: MaterialApp(
+            home: ValueListenableBuilder<bool>(
+              valueListenable: showSecond,
+              builder: (_, value, __) => Column(
+                children: [
+                  const LuciqPrivateView(
+                    child: SizedBox(width: 50, height: 50),
+                  ),
+                  if (value)
+                    const LuciqPrivateView(
+                      child: SizedBox(width: 50, height: 50),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      showSecond.value = true;
+      await tester.pump(null, EnginePhase.build);
+
+      expect(manager.getRectsOfPrivateViews().length, 1);
+
+      tester.binding.scheduleFrame();
+      await tester.pump();
+      expect(manager.getRectsOfPrivateViews().length, 2);
     });
   });
 }

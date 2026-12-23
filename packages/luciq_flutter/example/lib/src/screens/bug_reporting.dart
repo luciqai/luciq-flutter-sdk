@@ -68,7 +68,7 @@ class _BugReportingPageState extends State<BugReportingPage> {
   }
 
   void show() {
-    Luciq.show();
+    BugReporting.show();
   }
 
   Future<void> addFileAttachment() async {

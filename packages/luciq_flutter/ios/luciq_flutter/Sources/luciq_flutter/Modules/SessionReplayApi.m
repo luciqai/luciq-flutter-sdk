@@ -45,16 +45,20 @@ extern void InitSessionReplayApi(id<FlutterBinaryMessenger> messenger) {
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags sessionReplay] format:@"[SR.setUserStepsEnabled] phase=exit"];
 }
 
-- (void)getSessionReplayLinkCallId:(NSString *)callId completion:(void (^)(NSString *, FlutterError *))completion {
+- (void)getSessionReplayLinkCallId:(NSString *)callId completion:(void (^)(NSString *_Nullable, FlutterError *_Nullable))completion {
     [LuciqFlutterLogger d:[LuciqFlutterDebugTags sessionReplay]
                    format:@"[SR.getSessionReplayLink] #%@ phase=enter", callId];
-    NSString *link = LCQSessionReplay.sessionReplayLink;
-    [LuciqFlutterLogger d:[LuciqFlutterDebugTags sessionReplay]
-                   format:@"[SR.getSessionReplayLink] #%@ phase=exit resultLength=%lu resultPresent=%@",
-        callId,
-        (unsigned long)link.length,
-        (link.length > 0 ? @"true" : @"false")];
-    completion(link, nil);
+    [LCQSessionReplay getSessionReplayLinkWithCompletionHandler:^(NSString *_Nullable link) {
+        // The SDK may call back on any thread; Flutter replies belong on the main one.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [LuciqFlutterLogger d:[LuciqFlutterDebugTags sessionReplay]
+                           format:@"[SR.getSessionReplayLink] #%@ phase=exit resultLength=%lu resultPresent=%@",
+                callId,
+                (unsigned long)link.length,
+                (link.length > 0 ? @"true" : @"false")];
+            completion(link, nil);
+        });
+    }];
 }
 
 - (void)setScreenshotCapturingModeMode:(NSString *)mode error:(FlutterError * _Nullable __autoreleasing * _Nonnull)error {

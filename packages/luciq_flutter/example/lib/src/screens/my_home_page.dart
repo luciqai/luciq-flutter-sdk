@@ -56,7 +56,7 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void show() {
-    Luciq.show();
+    BugReporting.show();
   }
 
   void reportScreenChange() {

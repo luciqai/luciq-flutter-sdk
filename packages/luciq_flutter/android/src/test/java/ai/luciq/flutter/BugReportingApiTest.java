@@ -58,6 +58,20 @@ public class BugReportingApiTest {
     }
 
     @Test
+    public void testShowPrompt() {
+        api.showPrompt();
+
+        mBugReporting.verify(() -> BugReporting.show());
+    }
+
+    @Test
+    public void testSetReportCategoriesScope() {
+        api.setReportCategoriesScope(Arrays.asList("checkout-refund", "payments"));
+
+        mBugReporting.verify(() -> BugReporting.setReportCategoriesScope("checkout-refund", "payments"));
+    }
+
+    @Test
     public void testSetEnabledGivenTrue() {
         boolean isEnabled = true;
 

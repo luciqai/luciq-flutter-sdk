@@ -156,8 +156,7 @@ public class LuciqApi implements LuciqPigeon.LuciqHostApi {
             invocationEventsArray[i] = ArgsRegistry.invocationEvents.get(key);
         }
 
-        Luciq.Builder builder = new Luciq.Builder(application, token)
-                .setInvocationEvents(invocationEventsArray)
+        Luciq.Builder builder = new Luciq.Builder(application, token, invocationEventsArray)
                 .setSdkDebugLogsLevel(parsedLogLevel);
         if (appVariant != null) {
             builder.setAppVariant(appVariant);
@@ -241,6 +240,14 @@ public class LuciqApi implements LuciqPigeon.LuciqHostApi {
                     e);
         }
 
+    }
+
+    @Override
+    public void setLuciqLogsEnabled(@NonNull Boolean isEnabled) {
+        LuciqFlutterLogger.d(LuciqFlutterDebugTags.CORE,
+                "[Luciq.setLuciqLogsEnabled] phase=enter isEnabled=" + isEnabled);
+        // iOS Only
+        LuciqFlutterLogger.d(LuciqFlutterDebugTags.CORE, "[Luciq.setLuciqLogsEnabled] phase=exit iosOnly=true");
     }
 
     @Override
@@ -538,6 +545,19 @@ public class LuciqApi implements LuciqPigeon.LuciqHostApi {
         } catch (Exception e) {
             LuciqFlutterLogger.e(LuciqFlutterDebugTags.CORE,
                     "[Luciq.setReproStepsConfig] phase=error errorType=" + e.getClass().getSimpleName(),
+                    e);
+        }
+    }
+
+    @Override
+    public void setReproStepsMode(@NonNull String mode) {
+        LuciqFlutterLogger.d(LuciqFlutterDebugTags.CORE, "[Luciq.setReproStepsMode] phase=enter mode=" + mode);
+        try {
+            Luciq.setReproStepsMode(ArgsRegistry.reproModes.get(mode));
+            LuciqFlutterLogger.d(LuciqFlutterDebugTags.CORE, "[Luciq.setReproStepsMode] phase=exit");
+        } catch (Exception e) {
+            LuciqFlutterLogger.e(LuciqFlutterDebugTags.CORE,
+                    "[Luciq.setReproStepsMode] phase=error errorType=" + e.getClass().getSimpleName(),
                     e);
         }
     }
